@@ -63,10 +63,10 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit --quiet -m "Publish repository"
           git push --force --quiet "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" gh-pages
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.publish.outputs.changed == 'true'
         with:
           path: site
       - id: deploy
         if: steps.publish.outputs.changed == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
