@@ -28,9 +28,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
@@ -67,6 +66,16 @@ jobs:
         if: steps.publish.outputs.changed == 'true'
         with:
           path: site
+
+  # Pages deploys from the runner itself: inside the build container the
+  # deploy action cannot see the uploaded artifact.
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.publish.outputs.changed == 'true'
         uses: actions/deploy-pages@v5
